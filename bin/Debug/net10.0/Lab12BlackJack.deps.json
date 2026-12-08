@@ -1,0 +1,23 @@
+{
+  "runtimeTarget": {
+    "name": ".NETCoreApp,Version=v10.0",
+    "signature": ""
+  },
+  "compilationOptions": {},
+  "targets": {
+    ".NETCoreApp,Version=v10.0": {
+      "Lab12BlackJack/1.0.0": {
+        "runtime": {
+          "Lab12BlackJack.dll": {}
+        }
+      }
+    }
+  },
+  "libraries": {
+    "Lab12BlackJack/1.0.0": {
+      "type": "project",
+      "serviceable": false,
+      "sha512": ""
+    }
+  }
+}
