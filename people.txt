@@ -1,2 +1,4 @@
-Porter,100
+Porter,999999999
 Dave,10
+Sam,100
+Daniel,130

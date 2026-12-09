@@ -13,7 +13,7 @@ using System.Reflection;
 [assembly: System.Reflection.AssemblyCompanyAttribute("Lab12BlackJack")]
 [assembly: System.Reflection.AssemblyConfigurationAttribute("Debug")]
 [assembly: System.Reflection.AssemblyFileVersionAttribute("1.0.0.0")]
-[assembly: System.Reflection.AssemblyInformationalVersionAttribute("1.0.0+9f7494e48686ea36aeb2548602af151c6e24d977")]
+[assembly: System.Reflection.AssemblyInformationalVersionAttribute("1.0.0+0f31d7cb546f1e4e0cb54b076dff3e1ce81f540c")]
 [assembly: System.Reflection.AssemblyProductAttribute("Lab12BlackJack")]
 [assembly: System.Reflection.AssemblyTitleAttribute("Lab12BlackJack")]
 [assembly: System.Reflection.AssemblyVersionAttribute("1.0.0.0")]

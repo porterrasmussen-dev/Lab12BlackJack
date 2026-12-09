@@ -12,18 +12,19 @@ foreach (string line in data)
     int.TryParse(parts[1], out int money);
     players.Add(parts[0],money);
 }
+/*
 foreach (var entry in players)
 {
     Console.WriteLine($"{entry.Key}: {entry.Value}");
-}
+}*/
 
 
 Console.WriteLine("=== Welcome to Blackjack ===");
 Console.WriteLine("What is your name?");
 string name = Console.ReadLine()!;
-while (name == "")
+while (string.IsNullOrWhiteSpace(name) || name.Contains(","))
 {
-    Console.WriteLine("You must enter a name!");
+    Console.WriteLine("That is an invalid name!");
     name = Console.ReadLine()!;
 }
 Debug.Assert(name != "");
@@ -71,7 +72,22 @@ while (playing)
     {
         case 1:
             Console.Clear();
+            if (players[name] <= 0)
+            {
+                Console.WriteLine("I'm sorry, you have no more money to bet. Better luck next time.");
+                Console.Write("Press any key to continue. ");
+                Console.ReadKey(true);
+                break;
+            }
             players[name] = PlayGame(players[name],name);
+            Console.WriteLine($"You total money is now ${players[name]}.");
+            using (StreamWriter writer = new StreamWriter("people.txt"))
+            {
+                foreach (var player in players)
+                {
+                    writer.WriteLine($"{player.Key},{player.Value}");
+                }
+            }
             Console.Write("Press any key to continue. ");
             Console.ReadKey(true);
             break;
@@ -94,17 +110,26 @@ while (playing)
     }
 }
 
+using (StreamWriter writer = new StreamWriter("people.txt"))
+{
+    foreach (var player in players)
+    {
+        writer.WriteLine($"{player.Key},{player.Value}");
+    }
+}
 
 
+//Methods
 static int PlayGame(int playerMoney, string playerName)
 {
-    bool win;
+    bool win = false;
+    bool tie = false;
     //Get bet
     Random rand = new Random();
     Console.WriteLine("Welcome! Please enter your bet using numbers only (e.g. 50).\nYou may only bet up to how much money you have.");
     string response = Console.ReadLine()!;
     int bet;
-    while (!int.TryParse(response, out bet)|| bet < 0 || bet > playerMoney)
+    while (!int.TryParse(response, out bet)|| bet < 1 || bet > playerMoney)
     {
         Console.WriteLine("That is an invalid bet! Please try again.");
         response = Console.ReadLine()!;
@@ -148,11 +173,31 @@ static int PlayGame(int playerMoney, string playerName)
     
 
     bool stillGoing = true;
-    if (playerScore >= 21) stillGoing = false;
-    if (dealerScore >= 21) stillGoing = false;
+    if (playerScore >= 21 && dealerScore < 21)
+    {
+        Console.Write($"{playerName}'s hand has ({playerHand.Count} cards): ");
+        foreach (string card in playerHand)
+        {
+            Console.Write($"[{card}] ");
+        }
+        Console.WriteLine($"| Current Score: {playerScore}");
+        Console.WriteLine("You got a blackjack! you earned 1.5 X you bet!");
+        int bonus = (bet * 3)/2;
+        return playerMoney + bonus;
+    }
+    if (dealerScore == 21 && playerScore == 21)
+    {
+        Console.WriteLine("You tied with the dealer. You get your money back.");
+        return playerMoney;
+    }
+    if (dealerScore == 21)
+    {
+        Console.WriteLine("The dealer started with 21, so you lost! You lost the amount you bet!");
+        return playerMoney - bet;
+    }
     while (stillGoing)
     {
-        Console.Write($"{playerName}'s hand ({playerHand.Count} cards): ");
+        Console.Write($"{playerName}'s hand has ({playerHand.Count} cards): ");
         foreach (string card in playerHand)
         {
             Console.Write($"[{card}] ");
@@ -175,14 +220,28 @@ static int PlayGame(int playerMoney, string playerName)
                 Console.WriteLine($"You got the card [{newCard}]");
                 playerScore = CalculateScore(playerHand);
                 deck.RemoveAt(randomIndex);
-                if (playerScore > 21) stillGoing = false;
+                if (playerScore > 21) 
+                {
+                    stillGoing = false;
+                    Console.WriteLine("You busted!");
+                    return playerMoney - bet;
+                }
+                if (playerScore == 21)
+                {
+                    Console.WriteLine("You got 21 points exatly! Good job!");
+                    stillGoing = false;
+                }
                 break;
             case "S":
                 Console.WriteLine($"You chose to stand with {playerScore} points.");
                 stillGoing = false;
                 break;
             case "D":
-                if (playerMoney < bet * 2)
+                if (playerHand.Count != 2)
+                {
+                    Console.WriteLine("You can only double down on your first two cards.");
+                }
+                else if (playerMoney < bet * 2)
                 {
                     Console.WriteLine("You don't have enough money to double down.");
                 }
@@ -201,7 +260,56 @@ static int PlayGame(int playerMoney, string playerName)
         }
     }
     
+        Console.Write($"Dealer's hand has ({dealerHand.Count} cards): ");
+        foreach (string card in dealerHand)
+        {
+            Console.Write($"[{card}] ");
+        }
+        Console.WriteLine($"| Current Score: {dealerScore}");
+
+    bool dealerGoing = true;
+    if (dealerScore >= 17) dealerGoing = false;
+    while (dealerGoing)
+    {
+        Console.WriteLine("The dealer hit.");
+        randomIndex = rand.Next(deck.Count);
+        string newCard = deck[randomIndex];
+        dealerHand.Add(newCard);
+        dealerScore = CalculateScore(dealerHand);
+        deck.RemoveAt(randomIndex);
+        Console.Write($"Dealer's hand now has ({dealerHand.Count} cards): ");
+        foreach (string card in dealerHand)
+        {
+            Console.Write($"[{card}] ");
+        }
+        Console.WriteLine($"| Current Score: {dealerScore}");
+        if (dealerScore > 16) dealerGoing = false;
+    }
     
+    if (playerScore > 21 && dealerScore > 21) tie = true;
+    if (playerScore == dealerScore) tie = true;
+    if (playerScore < dealerScore) win = false;
+    if (playerScore > dealerScore) win = true;
+    if (playerScore > 21) win = false;
+    if (dealerScore > 21) win = true;
+
+
+    if (tie)
+    {
+        Console.WriteLine("You tied with the dealer. You get your money back.");
+        return playerMoney;
+    }
+    if (win)
+    {
+        Console.WriteLine("You won! You earned the amount you bet!");
+        return playerMoney + bet;
+    }
+    if (!win)
+    {
+        Console.WriteLine("You lost! You lost the amount you bet!");
+        return playerMoney - bet;
+    }
+
 
     return playerMoney;
 }
@@ -255,7 +363,7 @@ static void LearnRules()
     Console.WriteLine(@"=== How to Play Blackjack ===
 - Goal: Get closer to 21 than the dealer without going over. Going over 21 is a 'bust' (automatic loss).
 - Card Values: 2-10 = face value | J, Q, K = 10 | Ace = 1 or 11.
-- Blackjack: An Ace + a 10-value card on your first two cards. Beats any regular 21 and pays 3:2 (1.5x your bet).
+- Blackjack: An Ace + a 10-value card on your first two cards. Beats any regular 21 and pays 3:2 or 1.5x your bet. (Rounded down)
 - Your Turn: Choose 'Hit' to draw another card, or 'Stand' to keep your hand.
 - Dealer's Turn: The dealer reveals their hidden card and hits until reaching 17 or higher.
 - Payouts & Push: A regular win pays 1:1 (equal to your bet). If you and the dealer tie, it is a 'push' and you get your bet back.
