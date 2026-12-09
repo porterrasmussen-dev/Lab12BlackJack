@@ -12,3 +12,4 @@
 /Users/porter.rasmussen/mycoderepositories/Lab12BlackJack/obj/Debug/net10.0/Lab12BlackJack.pdb
 /Users/porter.rasmussen/mycoderepositories/Lab12BlackJack/obj/Debug/net10.0/Lab12BlackJack.genruntimeconfig.cache
 /Users/porter.rasmussen/mycoderepositories/Lab12BlackJack/obj/Debug/net10.0/ref/Lab12BlackJack.dll
+/Users/porter.rasmussen/mycoderepositories/Lab12BlackJack/obj/Debug/net10.0/Lab12BlackJack.sourcelink.json
